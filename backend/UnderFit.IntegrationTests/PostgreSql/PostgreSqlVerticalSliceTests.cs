@@ -451,6 +451,15 @@ public sealed class PostgreSqlVerticalSliceTests
 
         Assert.Equal("access.membership_expired", exception.Code);
         Assert.Equal(0, await database.Entries.CountAsync(cancellationToken));
+        var member = await database.Members.SingleAsync(x => x.IdentityNumber == identityNumber, cancellationToken);
+        member.GrantPermanentAccess();
+        await database.SaveChangesAsync(cancellationToken);
+        database.ChangeTracker.Clear();
+        var admitted = await attendanceService.RegisterAsync(
+            new RegisterEntryRequest(identityNumber, "integration-test", "test-device", now), cancellationToken);
+        Assert.True(admitted.HasPermanentAccess);
+        Assert.Equal(1, await database.Entries.CountAsync(cancellationToken));
+        Assert.Equal(0, await database.MembershipRenewals.CountAsync(cancellationToken));
         await transaction.RollbackAsync(cancellationToken);
     }
 

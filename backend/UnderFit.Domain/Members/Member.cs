@@ -55,7 +55,11 @@ public sealed class Member
         return member;
     }
 
-    public bool CanEnterOn(DateOnly date) => MembershipExpiresOn >= date;
+    public bool HasPermanentAccess { get; private set; }
+
+    public void GrantPermanentAccess() => HasPermanentAccess = true;
+
+    public bool CanEnterOn(DateOnly date) => HasPermanentAccess || MembershipExpiresOn >= date;
 
     public int DaysRemainingOn(DateOnly date) =>
         Math.Max(0, MembershipExpiresOn.DayNumber - date.DayNumber);

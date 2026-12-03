@@ -23,4 +23,5 @@ public sealed record MemberMobileProfileResponse(
     string? Phone,
     string MembershipPlan,
     DateOnly MembershipExpiresOn,
-    int DaysRemaining);
+    int DaysRemaining,
+    bool HasPermanentAccess = false);

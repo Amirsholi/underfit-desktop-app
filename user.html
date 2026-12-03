@@ -171,7 +171,7 @@
 
           if (resultado.allowed) {
             const dias = Number(restantes);
-            const membresia = restantes != null && Number.isFinite(dias)
+            const membresia = resultado.hasPermanentAccess ? 'Acceso sin vencimiento' : restantes != null && Number.isFinite(dias)
               ? dias <= 0 ? 'Vence hoy' : `${dias} día${dias === 1 ? '' : 's'} restante${dias === 1 ? '' : 's'}`
               : '';
             mostrarFeedback('Puede ingresar', membresia, 'success');

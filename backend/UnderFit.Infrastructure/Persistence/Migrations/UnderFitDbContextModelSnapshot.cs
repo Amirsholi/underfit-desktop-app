@@ -774,6 +774,9 @@ namespace UnderFit.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<bool>("HasPermanentAccess")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("IdentityNumber")
                         .IsRequired()
                         .HasMaxLength(32)

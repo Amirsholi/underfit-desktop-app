@@ -75,6 +75,9 @@ test('kiosk confirms without event delay and distinguishes denied/unknown/connec
   get('ci-usuario').handlers.input();
   runTimer(400);
   assert.equal(get('ci-usuario').value, '987', 'Fade must not erase the next document');
+  response = {allowed: true, hasPermanentAccess: true, daysRemaining: 0};
+  await enter();
+  assert.equal(get('feedback-text').textContent, 'Acceso sin vencimiento');
   response = {allowed: true};
   await enter();
   assert.equal(get('feedback-title').textContent, 'Puede ingresar');

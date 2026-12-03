@@ -94,4 +94,5 @@ public sealed record MemberResponse(
     DateOnly MembershipExpiresOn,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,
-    int DaysRemaining);
+    int DaysRemaining,
+    bool HasPermanentAccess = false);

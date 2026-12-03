@@ -310,7 +310,7 @@ function createOperationsService({
     const ci = normalizePositiveInteger(payload.ci || payload.usuarioCi, 'Socio');
     const user = await userRepository.findByCi(ci);
     if (!user) throw new Error('Socio no encontrado');
-    if (!membershipRules?.isMembershipActive?.(user.fecha_vencimiento)) {
+    if (Number(user.acceso_permanente) !== 1 && !membershipRules?.isMembershipActive?.(user.fecha_vencimiento)) {
       throw new Error('La membresia del socio no esta activa');
     }
 

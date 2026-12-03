@@ -65,7 +65,7 @@ function showHome() {
   const fragment = document.querySelector("#home-template").content.cloneNode(true);
   app.replaceChildren(fragment);
   document.querySelector("[data-name]").textContent = session.member.name;
-  document.querySelector("[data-membership]").textContent = `${session.member.daysRemaining} días restantes · vence ${formatDate(session.member.membershipExpiresOn)}`;
+  document.querySelector("[data-membership]").textContent = session.member.hasPermanentAccess ? "Acceso sin vencimiento" : `${session.member.daysRemaining} días restantes · vence ${formatDate(session.member.membershipExpiresOn)}`;
   document.querySelectorAll("[data-view]").forEach(button => button.onclick = () => openView(button.dataset.view));
   openView(location.hash.slice(1) || "routine");
 }

@@ -15,7 +15,8 @@ public sealed record EntryResponse(
     string MemberName,
     DateOnly MembershipExpiresOn,
     int DaysRemaining,
-    DateTimeOffset OccurredAtUtc);
+    DateTimeOffset OccurredAtUtc,
+    bool HasPermanentAccess = false);
 
 public sealed record EntryListItemResponse(
     Guid Id,

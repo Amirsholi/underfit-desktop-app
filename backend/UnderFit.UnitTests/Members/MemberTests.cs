@@ -5,6 +5,19 @@ namespace UnderFit.UnitTests.Members;
 
 public sealed class MemberTests
 {
+    [Fact]
+    public void PermanentAccess_AllowsExpiredMembershipWithoutChangingExpiration()
+    {
+        var member = Member.Create("51335846", "Amir Sholi", MembershipPlan.Monthly, new DateOnly(2020, 1, 1));
+        var expiration = member.MembershipExpiresOn;
+        Assert.False(member.CanEnterOn(new DateOnly(2026, 12, 3)));
+        member.GrantPermanentAccess();
+        Assert.True(member.CanEnterOn(DateOnly.MaxValue));
+        Assert.Equal(expiration, member.MembershipExpiresOn);
+        var other = Member.Create("12345678", "Otro socio", MembershipPlan.Monthly, new DateOnly(2020, 1, 1));
+        Assert.False(other.CanEnterOn(new DateOnly(2026, 12, 3)));
+    }
+
     [Theory]
     [InlineData(MembershipPlan.Monthly, 30)]
     [InlineData(MembershipPlan.Quarterly, 90)]

@@ -56,6 +56,7 @@ function createApiEntryService({ apiClient }) {
           reason: 'active',
           user: { ci: String(ci), nombre: registered.memberName },
           daysRemaining: registered.daysRemaining,
+          hasPermanentAccess: registered.hasPermanentAccess === true,
           entryRegistered: true,
           entryId: registered.entryId,
           entry: {

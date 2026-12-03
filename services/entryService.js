@@ -11,7 +11,8 @@ function createEntryService({ userRepository, entryRepository, membershipRules }
     }
 
     const daysRemaining = membershipRules.daysRemaining(usuario.fecha_vencimiento);
-    const allowed = membershipRules.isMembershipActive(usuario.fecha_vencimiento);
+    const hasPermanentAccess = Number(usuario.acceso_permanente) === 1;
+    const allowed = hasPermanentAccess || membershipRules.isMembershipActive(usuario.fecha_vencimiento);
 
     return {
       allowed,
@@ -21,6 +22,7 @@ function createEntryService({ userRepository, entryRepository, membershipRules }
         nombre: usuario.nombre,
       },
       daysRemaining,
+      hasPermanentAccess,
       entryRegistered: false,
     };
   }

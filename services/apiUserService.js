@@ -41,6 +41,7 @@ function mapMember(member) {
     fecha_creacion: createdOn,
     ultima_actualizacion: String(member.updatedAtUtc || member.createdAtUtc || '').slice(0, 10),
     fecha_vencimiento: member.membershipExpiresOn,
+    acceso_permanente: member.hasPermanentAccess ? 1 : 0,
     tipo_membresia: PLAN_FROM_API[member.currentMembershipPlan] || 'mensual',
     data_source: 'api',
   };

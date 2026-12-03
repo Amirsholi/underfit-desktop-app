@@ -223,7 +223,8 @@ public sealed class MemberMobileAuthService(
             member.Phone,
             member.CurrentMembershipPlan.ToString(),
             member.MembershipExpiresOn,
-            member.DaysRemainingOn(today));
+            member.DaysRemainingOn(today),
+            member.HasPermanentAccess);
 
     private static (byte[] Hash, byte[] Salt) HashNewPassword(string password)
     {

@@ -40,7 +40,8 @@ public sealed class AttendanceService(IUnderFitDataStore dataStore, TimeProvider
             member.Name,
             member.MembershipExpiresOn,
             member.DaysRemainingOn(localDate),
-            occurredAt);
+            occurredAt,
+            member.HasPermanentAccess);
     }
 
     public async Task<IReadOnlyList<EntryListItemResponse>> ListAsync(

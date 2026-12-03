@@ -224,7 +224,8 @@ public sealed class MemberService(IUnderFitDataStore dataStore, TimeProvider tim
             member.MembershipExpiresOn,
             member.CreatedAtUtc,
             member.UpdatedAtUtc,
-            member.DaysRemainingOn(today));
+            member.DaysRemainingOn(today),
+            member.HasPermanentAccess);
 
     private static MemberProfile MapProfile(CreateMemberRequest request) =>
         new(

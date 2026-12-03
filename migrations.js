@@ -56,6 +56,11 @@ async function migrarUsuarios(dbPath) {
       )
     `);
 
+    const userColumns = await allAsync(db, 'PRAGMA table_info(usuarios)');
+    if (!userColumns.some(column => column.name === 'acceso_permanente')) {
+      await addColumnIfMissing(db, 'usuarios', 'acceso_permanente', 'INTEGER', '0');
+      await runAsync(db, "UPDATE usuarios SET acceso_permanente = 1 WHERE CAST(ci AS TEXT) = ?", ['51335846']);
+    }
     await addColumnIfMissing(db, 'usuarios', 'detalle', 'TEXT');
     await addColumnIfMissing(db, 'usuarios', 'contacto_emergencia', 'TEXT');
     await addColumnIfMissing(db, 'usuarios', 'telefono_emergencia', 'TEXT');

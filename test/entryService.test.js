@@ -26,3 +26,18 @@ test('annulling an entry requires a reason and preserves an audit record', async
   assert.equal(annulPayload.motivo, 'Registro duplicado');
   assert.ok(annulPayload.ts);
 });
+
+for (const permanent of [0, 1]) {
+  test(`expired member permanent=${permanent}: registers only permitted entries`, async () => {
+    const entries = [];
+    const service = createEntryService({
+      userRepository: { findByCi: async () => ({ ci: '51335846', nombre: 'Amir Sholi', fecha_vencimiento: '2020-01-01', acceso_permanente: permanent }) },
+      entryRepository: { create: async entry => { entries.push(entry); return { id: 1 }; } },
+      membershipRules: require('../membershipRules'),
+    });
+    const result = await service.validateAndRegisterEntry({ ci: '51335846' });
+    assert.equal(result.allowed, permanent === 1);
+    assert.equal(result.entryRegistered, permanent === 1);
+    assert.equal(entries.length, permanent);
+  });
+}

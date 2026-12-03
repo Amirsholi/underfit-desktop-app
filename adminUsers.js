@@ -214,7 +214,7 @@ function createAdminUsersController({ shared }) {
 
     const ordenados = shared.ordenarSociosPorVencimiento(usuarios);
 
-    const activos = todosLosUsuarios.filter(u => shared.esMembresiaActiva(u?.fecha_vencimiento)).length;
+    const activos = todosLosUsuarios.filter(u => Number(u.acceso_permanente) === 1 || shared.esMembresiaActiva(u?.fecha_vencimiento)).length;
     contadorUsuarios.textContent = String(activos);
     if (totalUsuarios) totalUsuarios.textContent = String(todosLosUsuarios.length);
     if (activosUsuarios) activosUsuarios.textContent = String(activos);
@@ -226,7 +226,7 @@ function createAdminUsersController({ shared }) {
 
     ordenados.forEach(usuario => {
       const dias = diasFirmados(usuario?.fecha_vencimiento);
-      const estado = estadoMembresia(dias);
+      const estado = Number(usuario.acceso_permanente) === 1 ? { type: 'active', label: 'Acceso sin vencimiento' } : estadoMembresia(dias);
 
       const tr = document.createElement('tr');
       tr.dataset.ci = String(usuario?.ci ?? '');
@@ -246,7 +246,7 @@ function createAdminUsersController({ shared }) {
       tr.querySelector('.user-list-identity strong').textContent = usuario?.nombre || 'Sin nombre';
       tr.querySelector('.user-name-button').setAttribute('aria-label', `Abrir ficha de ${usuario?.nombre || 'socio'}`);
       tr.querySelector('.user-list-identity small').textContent = `CI ${formatearCedula(usuario?.ci)}`;
-      tr.querySelector('.user-expiration-date').textContent = formatearFechaCorta(usuario?.fecha_vencimiento);
+      tr.querySelector('.user-expiration-date').textContent = Number(usuario.acceso_permanente) === 1 ? 'Sin vencimiento' : formatearFechaCorta(usuario?.fecha_vencimiento);
       tr.querySelector('.user-membership-state strong').textContent = estado.label;
       tr.querySelector('.user-last-access').textContent = formatearUltimoAcceso(usuario);
       frag.appendChild(tr);
@@ -265,6 +265,7 @@ function createAdminUsersController({ shared }) {
         || String(usuario?.nombre ?? '').toLocaleLowerCase('es').includes(query);
       if (!matchesSearch) return false;
       const dias = diasFirmados(usuario?.fecha_vencimiento);
+      if (Number(usuario.acceso_permanente) === 1) return filtroEstado === 'active' || !['expiring', 'expired'].includes(filtroEstado);
       if (filtroEstado === 'active') return dias != null && dias > 15;
       if (filtroEstado === 'expiring') return dias != null && dias >= 0 && dias <= 15;
       if (filtroEstado === 'expired') return dias != null && dias < 0;
@@ -278,7 +279,7 @@ function createAdminUsersController({ shared }) {
     actualizarAccesoRutina(usuario.ci);
 
     const dias = diasFirmados(usuario.fecha_vencimiento);
-    const estado = estadoMembresia(dias);
+    const estado = Number(usuario.acceso_permanente) === 1 ? { type: 'active', label: 'Acceso sin vencimiento' } : estadoMembresia(dias);
     const nombre = usuario.nombre || 'Socio';
     if (detalleAvatar) detalleAvatar.textContent = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'UF';
     if (detalleHeaderNombre) detalleHeaderNombre.textContent = nombre;
@@ -289,11 +290,11 @@ function createAdminUsersController({ shared }) {
     }
     if (detalleHeaderStatus) {
       detalleHeaderStatus.className = `user-detail-status is-${estado.type}`;
-      detalleHeaderStatus.innerHTML = `<i></i>${dias != null && dias >= 0 ? 'Membresía vigente' : 'Membresía vencida'}`;
+      detalleHeaderStatus.innerHTML = `<i></i>${Number(usuario.acceso_permanente) === 1 ? 'Acceso sin vencimiento' : dias != null && dias >= 0 ? 'Membresía vigente' : 'Membresía vencida'}`;
     }
     if (detalleVencimientoResumen) {
       const vencimiento = fechaLocal(usuario.fecha_vencimiento);
-      detalleVencimientoResumen.textContent = vencimiento
+      detalleVencimientoResumen.textContent = Number(usuario.acceso_permanente) === 1 ? 'Acceso sin vencimiento' : vencimiento
         ? `Vence el ${new Intl.DateTimeFormat('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }).format(vencimiento)}`
         : 'Sin vencimiento registrado';
     }
